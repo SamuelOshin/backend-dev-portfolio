@@ -29,6 +29,9 @@ export const metadata: Metadata = {
   verification: {
     google: "vGt07LDFWrD3BzBrHtktoJLFo_8Npwidwqe-xy_H4Lk",
   },
+  other: {
+    "clave-site-verification": "cdqqnikrzr380hqwcmjb",
+  },
   title: {
     default: "Samuel Oshin | AI Engineer — LLM Systems, RAG & Agents",
     template: "%s | Samuel Oshin",
