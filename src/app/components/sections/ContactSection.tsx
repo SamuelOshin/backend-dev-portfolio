@@ -97,7 +97,7 @@ export function ContactSection() {
       <section id="contact" className="relative mt-32 sm:mt-44 scroll-mt-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-10">
           <div className="lg:col-span-6">
-            <span className="eyebrow">07 · Contact</span>
+            <span className="eyebrow">06 · Contact</span>
             <h2 className="mt-4 text-4xl sm:text-6xl font-semibold tracking-[-0.035em] text-white leading-[1.02]">
               Have an AI system that needs to{" "}
               <span className="font-display italic font-normal text-[color:var(--signal)]">actually work?</span>
