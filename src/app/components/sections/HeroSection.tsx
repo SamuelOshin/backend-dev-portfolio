@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { headlineMetrics, profile } from "@/data/portfolio";
 import { useRoleVariant } from "@/lib/use-role-variant";
 
@@ -85,8 +85,8 @@ export function HeroSection() {
               href="#ask"
               className="group inline-flex items-center gap-1.5 px-2 py-2.5 text-sm text-white/50 transition-colors hover:text-white"
             >
-              or ask my portfolio
-              <ArrowDown size={14} className="transition-transform group-hover:translate-y-0.5" />
+              or just ask
+              <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
             </a>
           </div>
 
