@@ -3,7 +3,6 @@ import { SystemsSection } from "./components/sections/SystemsSection";
 import { ProjectsSection } from "./components/sections/ProjectsSection";
 import { ClientBuildsSection } from "./components/sections/ClientBuildsSection";
 import { ExperienceSection } from "./components/sections/ExperienceSection";
-import { SkillsSection } from "./components/sections/SkillsSection";
 import { AskSection } from "./components/sections/AskSection";
 import { ArcadeSection } from "./components/sections/ArcadeSection";
 import { WritingSection } from "./components/sections/WritingSection";
@@ -19,13 +18,12 @@ export default function Home() {
       <div className="relative w-full max-w-6xl mx-auto">
         <HeroSection />
         <SystemsSection />
+        <ExperienceSection />
         <ProjectsSection />
         <ClientBuildsSection />
-        <ExperienceSection />
-        <SkillsSection />
         <AskSection />
-        <ArcadeSection />
         <WritingSection posts={posts} />
+        <ArcadeSection />
         <ContactSection />
       </div>
     </main>

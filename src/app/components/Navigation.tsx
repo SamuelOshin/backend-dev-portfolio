@@ -9,9 +9,9 @@ import { useRoleVariant } from "@/lib/use-role-variant";
 
 const navigation = [
   { name: "Systems", href: "#systems", isPage: false },
+  { name: "Experience", href: "#experience", isPage: false },
   { name: "Work", href: "#projects", isPage: false },
   { name: "Clients", href: "#clients", isPage: false },
-  { name: "Experience", href: "#experience", isPage: false },
   { name: "Blog", href: "/blog", isPage: true },
   { name: "Contact", href: "#contact", isPage: false },
 ];
