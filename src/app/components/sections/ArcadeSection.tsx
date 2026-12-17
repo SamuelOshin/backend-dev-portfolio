@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { OPEN_ARCADE_EVENT } from "@/lib/ask/events";
+import type { GameId as AskGameId } from "@/lib/ask/actions";
 import { PipelineGame } from "../games/PipelineGame";
 import { RetrieverGame } from "../games/RetrieverGame";
 import { CacheGame } from "../games/CacheGame";
@@ -13,8 +15,11 @@ const GAMES = [
 
 type GameId = (typeof GAMES)[number]["id"];
 
-// Other parts of the page (the Ask console's `play` command) open a game with this event.
-export const OPEN_ARCADE_EVENT = "arcade:open";
+// Other parts of the page (the Ask console's `play` command, the Ask guide) open a game with this event.
+export { OPEN_ARCADE_EVENT };
+
+// Fails to compile if a game id here is not one the Ask guide knows about.
+GAMES satisfies readonly { id: AskGameId }[];
 
 export function ArcadeSection() {
   const [active, setActive] = useState<GameId>("pipeline");

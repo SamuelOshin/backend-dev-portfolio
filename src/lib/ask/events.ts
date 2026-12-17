@@ -2,6 +2,8 @@
 
 export const OPEN_ASK_EVENT = "ask:open";
 export const ASK_STATE_EVENT = "ask:state";
+// Opens a game in the arcade; detail is the game id.
+export const OPEN_ARCADE_EVENT = "arcade:open";
 
 export type AskState = "idle" | "thinking" | "answering";
 
