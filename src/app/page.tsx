@@ -3,7 +3,6 @@ import { SystemsSection } from "./components/sections/SystemsSection";
 import { ProjectsSection } from "./components/sections/ProjectsSection";
 import { ClientBuildsSection } from "./components/sections/ClientBuildsSection";
 import { ExperienceSection } from "./components/sections/ExperienceSection";
-import { AskSection } from "./components/sections/AskSection";
 import { ArcadeSection } from "./components/sections/ArcadeSection";
 import { WritingSection } from "./components/sections/WritingSection";
 import { ContactSection } from "./components/sections/ContactSection";
@@ -21,7 +20,6 @@ export default function Home() {
         <ExperienceSection />
         <ProjectsSection />
         <ClientBuildsSection />
-        <AskSection />
         <WritingSection posts={posts} />
         <ArcadeSection />
         <ContactSection />

@@ -102,6 +102,8 @@
   body {
     @apply bg-background text-foreground;
     overflow-x: hidden;
+    /* Room for the docked Ask bar, so it never covers the end of the page. */
+    padding-bottom: var(--dock-h, 0px);
   }
 
   html {

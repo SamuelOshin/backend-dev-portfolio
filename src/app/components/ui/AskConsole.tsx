@@ -18,7 +18,21 @@ const SUGGESTIONS = [
 
 type Phase = "idle" | "retrieving" | "answering" | "done";
 
-export function AskConsole() {
+/** A question handed in from outside the console (the dock's pill). A new `id` runs it again. */
+export interface AskRequest {
+  query: string;
+  id: number;
+}
+
+interface AskConsoleProps {
+  /** Shorter transcript for the dock. */
+  compact?: boolean;
+  /** Play the first suggestion when the console scrolls into view. */
+  autoplay?: boolean;
+  request?: AskRequest | null;
+}
+
+export function AskConsole({ compact = false, autoplay = true, request = null }: AskConsoleProps) {
   const [query, setQuery] = useState("");
   const [asked, setAsked] = useState("");
   const [phase, setPhase] = useState<Phase>("idle");
@@ -98,6 +112,7 @@ export function AskConsole() {
   // Play the first suggestion once the console scrolls into view.
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    if (!autoplay) return;
     const el = rootRef.current;
     let t: ReturnType<typeof setTimeout> | undefined;
     const io = new IntersectionObserver(
@@ -114,7 +129,20 @@ export function AskConsole() {
       if (t) clearTimeout(t);
       if (timer.current) clearInterval(timer.current);
     };
-  }, [run]);
+  }, [run, autoplay]);
+
+  // Stop the typing timer when the console unmounts (the dock collapses).
+  useEffect(
+    () => () => {
+      if (timer.current) clearInterval(timer.current);
+    },
+    []
+  );
+
+  // Run questions handed in from the dock.
+  useEffect(() => {
+    if (request) run(request.query);
+  }, [request, run]);
 
   const top = hits[0]?.score ?? 1;
   const busy = phase === "retrieving" || phase === "answering";
@@ -122,7 +150,7 @@ export function AskConsole() {
   return (
     <div ref={rootRef} className="relative rounded-2xl border border-white/10 bg-[color:var(--ink)]/90 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)] backdrop-blur-xl overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3">
+      <div className={`flex items-center justify-between gap-3 border-b border-white/[0.07] py-3 pl-4 ${compact ? "pr-12" : "pr-4"}`}>
         <div className="flex items-center gap-2 min-w-0">
           <span className="relative flex h-2 w-2 shrink-0">
             <span className={`absolute inline-flex h-full w-full rounded-full bg-[color:var(--signal)] opacity-60 ${busy ? "animate-ping" : ""}`} />
@@ -134,7 +162,7 @@ export function AskConsole() {
       </div>
 
       {/* Transcript */}
-      <div ref={scrollRef} className="px-4 pt-4 pb-3 h-[300px] sm:h-[320px] overflow-y-auto [scrollbar-width:thin] font-mono text-[12.5px] leading-relaxed" aria-live="polite">
+      <div ref={scrollRef} className={`px-4 pt-4 pb-3 ${compact ? "h-[min(38dvh,300px)]" : "h-[300px] sm:h-[320px]"} overflow-y-auto [scrollbar-width:thin] font-mono text-[12.5px] leading-relaxed`} aria-live="polite">
         {asked && (
           <div className="flex gap-2 text-white">
             <span className="text-[color:var(--signal)] select-none">›</span>
