@@ -2,9 +2,10 @@
 // providers: a provider that isn't fully configured gives null.
 
 import Anthropic from "@anthropic-ai/sdk";
-import type OpenAI from "openai";
+import OpenAI from "openai";
 import { CLAUDE_DEFAULT_MODEL } from "@/lib/ask/config";
 import { createClaudeProvider } from "@/lib/ask/providers/claude";
+import { createOpenRouterProvider, OPENROUTER_BASE_URL } from "@/lib/ask/providers/openrouter";
 import type { AskProvider } from "@/lib/ask/providers/types";
 
 export function getProvider(
@@ -20,8 +21,10 @@ export function getProvider(
   }
 
   if (which === "openrouter") {
-    // Wired in Task 7.
-    return null;
+    // No default model: free models come and go, so the id is always a setting.
+    if (!env.OPENROUTER_API_KEY || !env.ASK_OPENROUTER_MODEL) return null;
+    const client = deps.openai ?? new OpenAI({ apiKey: env.OPENROUTER_API_KEY, baseURL: OPENROUTER_BASE_URL });
+    return createOpenRouterProvider({ client, model: env.ASK_OPENROUTER_MODEL });
   }
 
   return null;
