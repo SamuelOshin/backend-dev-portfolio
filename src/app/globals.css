@@ -121,15 +121,6 @@
   }
 }
 
-/* Page backdrop: faint engineering grid fading out from the top */
-.backdrop-grid {
-  background-image:
-    linear-gradient(to right, oklch(1 0 0 / 3.5%) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(1 0 0 / 3.5%) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 75%);
-}
-
 /* Small mono eyebrow above section headings */
 .eyebrow {
   @apply inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-white/50;
