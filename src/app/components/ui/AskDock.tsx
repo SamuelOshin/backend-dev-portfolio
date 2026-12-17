@@ -20,6 +20,11 @@ export function AskDock() {
   const hidden = pathname?.startsWith("/blog") ?? false;
 
   const [expanded, setExpanded] = useState(false);
+  // Once opened, the console stays mounted while collapsed so the chat history survives.
+  const [opened, setOpened] = useState(false);
+  useEffect(() => {
+    if (expanded) setOpened(true);
+  }, [expanded]);
   const [draft, setDraft] = useState("");
   const [request, setRequest] = useState<AskRequest | null>(null);
   const pillRef = useRef<HTMLFormElement>(null);
@@ -68,10 +73,11 @@ export function AskDock() {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4" style={{ paddingBottom: DOCK_GAP_PX }}>
-      {expanded ? (
+      {(expanded || opened) && (
         <div
           role="dialog"
           aria-label="Ask my portfolio"
+          hidden={!expanded}
           className="pointer-events-auto w-full max-w-2xl max-h-[min(80dvh,640px)] overflow-y-auto rounded-2xl [scrollbar-width:thin]"
         >
           <div className="relative">
@@ -102,7 +108,8 @@ export function AskDock() {
             </ol>
           </details>
         </div>
-      ) : (
+      )}
+      {!expanded && (
         <form
           ref={pillRef}
           onSubmit={(e) => {
