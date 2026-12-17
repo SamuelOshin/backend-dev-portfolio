@@ -33,7 +33,7 @@ function fallbackResponse(reason: FallbackReason): Response {
 }
 
 /** Never logs the question text. */
-function log(entry: { ms: number; provider?: string; model?: string; usage?: Usage; costUsd?: number | null; reason?: FallbackReason }) {
+function log(entry: { ms: number; provider?: string; model?: string; usage?: Usage; costUsd?: number | null; reason?: FallbackReason; status?: number; errorType?: string; errorMessage?: string }) {
   console.info("[ask]", JSON.stringify(entry));
 }
 
@@ -82,7 +82,17 @@ export async function POST(req: Request): Promise<Response> {
       } catch (e) {
         const reason: FallbackReason = e instanceof ProviderRateLimitError ? "rate_limited" : "error";
         emit({ type: "fallback", reason });
-        log({ ms: Date.now() - started, provider: provider.id, model: provider.model, reason });
+        // The provider's error status, type and message (about the request, never the question text).
+        const err = e as { status?: number; name?: string; message?: string; error?: { error?: { type?: string; message?: string } } };
+        log({
+          ms: Date.now() - started,
+          provider: provider.id,
+          model: provider.model,
+          reason,
+          status: err.status,
+          errorType: err.error?.error?.type ?? err.name,
+          errorMessage: (err.error?.error?.message ?? err.message ?? "").slice(0, 200),
+        });
       } finally {
         controller.close();
       }
