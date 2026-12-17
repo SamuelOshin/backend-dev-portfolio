@@ -96,6 +96,17 @@ describe("runAskAgent", () => {
     expect(msgs.at(-1)!.content).toContain("What did you build at CR8US?");
   });
 
+  it("grounds a follow-up with the previous user question too", async () => {
+    const { provider } = fakeProvider([{ text: "ok" }]);
+    const { events } = await run(provider, [
+      { role: "user", content: "Have you built AI agents?" },
+      { role: "assistant", content: "Yes, PRRover [c:proj-2]." },
+      { role: "user", content: "Which one is open source?" },
+    ]);
+    const sources = events.find((e) => e.type === "sources");
+    expect(sources && sources.type === "sources" && sources.sources.map((s) => s.id)).toContain("cap-agents");
+  });
+
   it("reports cost null when the provider price is null", async () => {
     const { provider } = fakeProvider([{ text: "hi", stop: "end" }], null);
     const { events } = await run(provider);

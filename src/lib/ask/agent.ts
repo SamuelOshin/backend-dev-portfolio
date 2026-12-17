@@ -43,10 +43,13 @@ export async function runAskAgent(o: {
   const { provider, emit, maxTurns = ASK_LIMITS.maxTurns, now = Date.now } = o;
   const started = now();
 
-  // Ground only the latest question; earlier turns go as plain text.
-  const lastUser = o.messages.map((m) => m.role).lastIndexOf("user");
+  // Context goes on the latest question only; earlier turns go as plain text. The previous
+  // user question also feeds retrieval so a follow-up keeps its topic.
+  const roles = o.messages.map((m) => m.role);
+  const lastUser = roles.lastIndexOf("user");
   const question = o.messages[lastUser]?.content ?? "";
-  const ctx = buildContextMessage(question);
+  const prevUser = roles.lastIndexOf("user", lastUser - 1);
+  const ctx = buildContextMessage(question, prevUser >= 0 ? o.messages[prevUser].content : undefined);
   const messages = o.messages.map((m, i) => (i === lastUser ? { ...m, content: `${ctx.text}\n\n${m.content}` } : m));
 
   emit({ type: "sources", sources: ctx.sources.map((c) => ({ id: c.id, source: c.source, ...(c.href ? { href: c.href } : {}) })) });

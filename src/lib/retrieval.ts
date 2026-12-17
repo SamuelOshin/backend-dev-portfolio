@@ -96,7 +96,10 @@ function buildCorpus(): Chunk[] {
     chunks.push({
       id: `proj-${i}`,
       source: `project · ${p.title}`,
-      text: `${p.title}: ${p.description} Architecture: ${p.architecture.replace(/->/g, "→")}. Stack: ${p.tags.join(", ")}.`,
+      text: `${p.title}: ${p.description} Architecture: ${p.architecture.replace(/->/g, "→")}. Stack: ${p.tags.join(", ")}.${
+        p.githubUrl ? ` Open source: the code is public on GitHub at ${p.githubUrl}.` : ""
+      }`,
+      ...(p.githubUrl ? { href: p.githubUrl } : {}),
     });
   });
 

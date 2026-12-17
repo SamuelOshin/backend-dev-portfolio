@@ -81,11 +81,28 @@ const escapeAttr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;
 const escapeText = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 /** BM25 top 6 above MIN_SCORE, rendered as a <context> block for the last user message. */
-export function buildContextMessage(question: string): { text: string; sources: Chunk[] } {
-  const sources = getIndex()
-    .search(question, 6)
+const MAX_CHUNKS = 6;
+
+const strongHits = (query: string) =>
+  getIndex()
+    .search(query, MAX_CHUNKS)
     .filter((h) => h.score >= MIN_SCORE)
     .map((h) => h.chunk);
+
+/**
+ * Retrieves context for the latest question. A follow-up ("Which one is open source?")
+ * often names nothing on its own, so with a previous user question the slots alternate
+ * between hits for the latest question and hits for both questions together.
+ */
+export function buildContextMessage(question: string, previousQuestion?: string): { text: string; sources: Chunk[] } {
+  const own = strongHits(question);
+  const joined = previousQuestion ? strongHits(`${previousQuestion} ${question}`) : [];
+  const sources: Chunk[] = [];
+  for (let i = 0; sources.length < MAX_CHUNKS && (i < own.length || i < joined.length); i++) {
+    for (const c of [own[i], joined[i]]) {
+      if (c && sources.length < MAX_CHUNKS && !sources.some((s) => s.id === c.id)) sources.push(c);
+    }
+  }
   const body = sources.map((c) => `<chunk id="${escapeAttr(c.id)}" source="${escapeAttr(c.source)}">${escapeText(c.text)}</chunk>`).join("\n");
   return { text: `<context>\n${body}\n</context>`, sources };
 }
