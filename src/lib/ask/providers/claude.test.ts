@@ -24,6 +24,11 @@ function fakeClient(replies: (unknown | Error)[]) {
           },
           async finalMessage() {
             if (reply instanceof Error) throw reply;
+            if (reply && typeof reply === "object" && "partial" in reply) {
+              const r = reply as { partial: string; error: Error };
+              handlers.text?.(r.partial);
+              throw r.error;
+            }
             for (const b of (reply as { content: { type: string; text?: string }[] }).content) if (b.type === "text") handlers.text?.(b.text!);
             return reply;
           },
@@ -35,7 +40,7 @@ function fakeClient(replies: (unknown | Error)[]) {
 }
 
 const start = (client: Pick<Anthropic, "messages">) =>
-  createClaudeProvider({ client, model: "claude-haiku-5-5" }).start({ system: "SYS", tools: TOOLS, messages: [{ role: "user", content: "hi" }] });
+  createClaudeProvider({ client, model: "claude-haiku-5-5" , retryDelayMs: 0 }).start({ system: "SYS", tools: TOOLS, messages: [{ role: "user", content: "hi" }] });
 
 describe("createClaudeProvider", () => {
   it("sends adaptive thinking, low effort, cached system and eager tools", async () => {
@@ -77,9 +82,32 @@ describe("createClaudeProvider", () => {
     expect(r.usage).toEqual({ input: 10, output: 5, cacheRead: 120, cacheWrite: 7 });
   });
 
-  it("throws ProviderRateLimitError on a 429", async () => {
-    const err = new Anthropic.RateLimitError(429, { type: "error" }, "rate limited", new Headers());
-    const { client } = fakeClient([err]);
+  it("retries once after a 429 and then succeeds", async () => {
+    const { client, calls } = fakeClient([new Anthropic.RateLimitError(429, { type: "error" }, "rate limited", new Headers()), msg([{ type: "text", text: "ok" }], "end_turn")]);
+    const texts: string[] = [];
+    const r = await start(client).turn((t) => texts.push(t));
+    expect(calls).toHaveLength(2);
+    expect(r.stop).toBe("end");
+    expect(texts).toEqual(["ok"]);
+  });
+
+  it("throws ProviderRateLimitError after a second 429, with no third call", async () => {
+    const { client, calls } = fakeClient([new Anthropic.RateLimitError(429, { type: "error" }, "rate limited", new Headers()), new Anthropic.RateLimitError(429, { type: "error" }, "rate limited", new Headers()), msg([{ type: "text", text: "ok" }], "end_turn")]);
     await expect(start(client).turn(() => {})).rejects.toBeInstanceOf(ProviderRateLimitError);
+    expect(calls).toHaveLength(2);
+  });
+
+  it("does not retry a 429 that arrives after text has streamed", async () => {
+    const { client, calls } = fakeClient([{ partial: "He bu", error: new Anthropic.RateLimitError(429, { type: "error" }, "rate limited", new Headers()) }, msg([{ type: "text", text: "ok" }], "end_turn")]);
+    const texts: string[] = [];
+    await expect(start(client).turn((t) => texts.push(t))).rejects.toBeInstanceOf(ProviderRateLimitError);
+    expect(calls).toHaveLength(1);
+    expect(texts).toEqual(["He bu"]);
+  });
+
+  it("does not retry other errors", async () => {
+    const { client, calls } = fakeClient([new Error("boom"), msg([{ type: "text", text: "ok" }], "end_turn")]);
+    await expect(start(client).turn(() => {})).rejects.toThrow("boom");
+    expect(calls).toHaveLength(1);
   });
 });

@@ -12,7 +12,8 @@ import { ProviderRateLimitError, type Usage } from "@/lib/ask/providers/types";
 import { getAllSlugs } from "@/lib/blog";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;
+// Free models with a 429 retry can take 30–40 s for a tool-using answer.
+export const maxDuration = 60;
 
 // Per server instance; reset on cold starts (best-effort, see the README).
 const allow = createRateLimiter({ limit: ASK_LIMITS.perIp, windowMs: ASK_LIMITS.windowMs });

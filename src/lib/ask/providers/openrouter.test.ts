@@ -34,6 +34,11 @@ function fakeClient(replies: (unknown | Error)[]) {
             },
             async finalChatCompletion() {
               if (reply instanceof Error) throw reply;
+              if (reply && typeof reply === "object" && "partial" in reply) {
+                const r = reply as { partial: string; error: Error };
+                handlers.content?.(r.partial);
+                throw r.error;
+              }
               const text = (reply as { choices: { message: Msg }[] }).choices[0].message.content;
               if (text) handlers.content?.(text);
               return reply;
@@ -47,7 +52,7 @@ function fakeClient(replies: (unknown | Error)[]) {
 }
 
 const start = (client: Pick<OpenAI, "chat">) =>
-  createOpenRouterProvider({ client, model: "x/y:free" }).start({ system: SYSTEM, tools: TOOLS, messages: [{ role: "user", content: "hi" }] });
+  createOpenRouterProvider({ client, model: "x/y:free" , retryDelayMs: 0 }).start({ system: SYSTEM, tools: TOOLS, messages: [{ role: "user", content: "hi" }] });
 
 const toolTurn = (args: string) =>
   completion({ content: null, tool_calls: [{ id: "c1", type: "function", function: { name: "fly_to", arguments: args } }] }, "tool_calls");
@@ -109,10 +114,33 @@ describe("createOpenRouterProvider", () => {
     }
   });
 
-  it("throws ProviderRateLimitError on a 429", async () => {
-    const err = new OpenAI.APIError(429, { message: "rate limited" }, "rate limited", new Headers());
-    const { client } = fakeClient([err]);
+  it("retries once after a 429 and then succeeds", async () => {
+    const { client, calls } = fakeClient([new OpenAI.APIError(429, { message: "rate limited" }, "rate limited", new Headers()), completion({ content: "ok" }, "stop")]);
+    const texts: string[] = [];
+    const r = await start(client).turn((t) => texts.push(t));
+    expect(calls).toHaveLength(2);
+    expect(r.stop).toBe("end");
+    expect(texts).toEqual(["ok"]);
+  });
+
+  it("throws ProviderRateLimitError after a second 429, with no third call", async () => {
+    const { client, calls } = fakeClient([new OpenAI.APIError(429, { message: "rate limited" }, "rate limited", new Headers()), new OpenAI.APIError(429, { message: "rate limited" }, "rate limited", new Headers()), completion({ content: "ok" }, "stop")]);
     await expect(start(client).turn(() => {})).rejects.toBeInstanceOf(ProviderRateLimitError);
+    expect(calls).toHaveLength(2);
+  });
+
+  it("does not retry a 429 that arrives after text has streamed", async () => {
+    const { client, calls } = fakeClient([{ partial: "He bu", error: new OpenAI.APIError(429, { message: "rate limited" }, "rate limited", new Headers()) }, completion({ content: "ok" }, "stop")]);
+    const texts: string[] = [];
+    await expect(start(client).turn((t) => texts.push(t))).rejects.toBeInstanceOf(ProviderRateLimitError);
+    expect(calls).toHaveLength(1);
+    expect(texts).toEqual(["He bu"]);
+  });
+
+  it("does not retry other errors", async () => {
+    const { client, calls } = fakeClient([new Error("boom"), completion({ content: "ok" }, "stop")]);
+    await expect(start(client).turn(() => {})).rejects.toThrow("boom");
+    expect(calls).toHaveLength(1);
   });
 
   it("prices :free models at zero and others as unknown", () => {
