@@ -107,7 +107,7 @@ export function ClientBuildsSection() {
     <section id="clients" className="relative mt-32 sm:mt-44 scroll-mt-24">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="max-w-2xl">
-          <span className="eyebrow">03 · Client builds</span>
+          <span className="eyebrow">04 · Client builds</span>
           <h2 className="mt-4 text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-white">
             Design to deployment, <span className="font-display italic font-normal">one owner.</span>
           </h2>

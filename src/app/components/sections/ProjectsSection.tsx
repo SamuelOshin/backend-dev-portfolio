@@ -84,7 +84,7 @@ export function ProjectsSection() {
   return (
     <section id="projects" className="relative mt-32 sm:mt-44 scroll-mt-24">
       <div className="max-w-2xl">
-        <span className="eyebrow">02 · Selected work</span>
+        <span className="eyebrow">03 · Selected work</span>
         <h2 className="mt-4 text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-white">
           Shipped, <span className="font-display italic font-normal">and in use.</span>
         </h2>

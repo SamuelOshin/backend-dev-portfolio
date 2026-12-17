@@ -5,6 +5,7 @@ import VisualEditsMessenger from "../visual-edits/VisualEditsMessenger";
 import ErrorReporter from "@/components/ErrorReporter";
 import Script from "next/script";
 import { Navigation } from "./components/Navigation";
+import { AskDock } from "./components/ui/AskDock";
 import { Analytics } from "@vercel/analytics/next";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
@@ -114,6 +115,7 @@ export default function RootLayout({
         {/* Header Navigation */}
         <Navigation />
         {children}
+        <AskDock />
         <Analytics />
         <VisualEditsMessenger />
       </body>

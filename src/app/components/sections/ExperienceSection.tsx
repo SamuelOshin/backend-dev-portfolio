@@ -7,13 +7,21 @@ import { experiences } from "@/data/portfolio";
 
 export function ExperienceSection() {
   const [open, setOpen] = useState<number | null>(0);
+  const [detailsOpen, setDetailsOpen] = useState<Set<number>>(new Set());
+  const toggleDetails = (i: number) =>
+    setDetailsOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(i)) next.delete(i);
+      else next.add(i);
+      return next;
+    });
 
   return (
     <section id="experience" className="relative mt-32 sm:mt-44 scroll-mt-24">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
-            <span className="eyebrow">04 · Experience</span>
+            <span className="eyebrow">02 · Experience</span>
             <h2 className="mt-4 text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-white">
               Where the <span className="font-display italic font-normal">work</span> happened.
             </h2>
@@ -55,22 +63,38 @@ export function ExperienceSection() {
                       className="overflow-hidden"
                     >
                       <div className="sm:ml-[25%] pb-7">
-                        <p className="text-white/70 leading-relaxed">{exp.summary}</p>
-                        <div className="mt-4 flex flex-wrap gap-2">
-                          {exp.metrics.map((m) => (
-                            <span key={m} className="rounded-full border border-[color:var(--signal)]/30 bg-[color:var(--signal)]/[0.06] px-2.5 py-1 font-mono text-[11px] text-[color:var(--signal)]">
-                              {m}
-                            </span>
+                        <p className="text-xl sm:text-2xl font-medium tracking-[-0.02em] leading-snug text-white">{exp.headline}</p>
+                        <dl className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-5">
+                          {exp.stats.map((s) => (
+                            <div key={s.label}>
+                              <dt className="sr-only">{s.label}</dt>
+                              <dd className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] tabular-nums text-[color:var(--signal)]">{s.value}</dd>
+                              <dd className="mt-1 text-sm text-white/60">{s.label}</dd>
+                            </div>
                           ))}
-                        </div>
-                        <ul className="mt-5 space-y-2.5">
-                          {exp.details.map((d) => (
-                            <li key={d} className="relative pl-4 text-sm leading-relaxed text-white/60 before:absolute before:left-0 before:top-[0.6em] before:h-1 before:w-1 before:rounded-full before:bg-white/30">
-                              {d}
-                            </li>
-                          ))}
-                        </ul>
-                        <div className="mt-5 font-mono text-[11px] text-white/35">{exp.tech.join(" · ")}</div>
+                        </dl>
+                        <p className="mt-6 text-white/70 leading-relaxed">{exp.summary}</p>
+                        <button
+                          type="button"
+                          onClick={() => toggleDetails(i)}
+                          aria-expanded={detailsOpen.has(i)}
+                          className="mt-5 inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-white/50 transition-colors hover:text-white cursor-pointer"
+                        >
+                          {detailsOpen.has(i) ? "Hide details" : "Details"}
+                          <Plus size={13} className={`transition-transform duration-300 ${detailsOpen.has(i) ? "rotate-45" : ""}`} />
+                        </button>
+                        {detailsOpen.has(i) && (
+                          <>
+                            <ul className="mt-5 space-y-2.5">
+                              {exp.details.map((d) => (
+                                <li key={d} className="relative pl-4 text-sm leading-relaxed text-white/60 before:absolute before:left-0 before:top-[0.6em] before:h-1 before:w-1 before:rounded-full before:bg-white/30">
+                                  {d}
+                                </li>
+                              ))}
+                            </ul>
+                            <div className="mt-5 font-mono text-[11px] text-white/35">{exp.tech.join(" · ")}</div>
+                          </>
+                        )}
                       </div>
                     </motion.div>
                   )}

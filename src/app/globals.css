@@ -102,6 +102,8 @@
   body {
     @apply bg-background text-foreground;
     overflow-x: hidden;
+    /* Room for the docked Ask bar, so it never covers the end of the page. */
+    padding-bottom: var(--dock-h, 0px);
   }
 
   html {
@@ -117,15 +119,6 @@
     outline: 2px solid var(--signal);
     outline-offset: 2px;
   }
-}
-
-/* Page backdrop: faint engineering grid fading out from the top */
-.backdrop-grid {
-  background-image:
-    linear-gradient(to right, oklch(1 0 0 / 3.5%) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(1 0 0 / 3.5%) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 75%);
 }
 
 /* Small mono eyebrow above section headings */

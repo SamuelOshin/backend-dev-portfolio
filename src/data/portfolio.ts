@@ -203,6 +203,9 @@ export interface Experience {
   role: string;
   company: string;
   period: string;
+  // One-line outcome shown first, then 2–3 big numbers.
+  headline: string;
+  stats: { value: string; label: string }[];
   summary: string;
   metrics: string[];
   details: string[];
@@ -214,6 +217,9 @@ export const experiences: Experience[] = [
     role: "Lead Backend Engineer (Contract)",
     company: "CR8US",
     period: "Feb 2026 — Present",
+    // DRAFT copy: awaiting Samuel's approval
+    headline: "I built the entire AI backend of a streaming platform, alone.",
+    stats: [{ value: "80%", label: "lower LLM bill" }, { value: "<1.5s", label: "hybrid search" }, { value: "30 min", label: "access-token lifetime" }],
     summary:
       "Sole backend engineer architecting and scaling CR8US Intelligence: a generative AI pre-production platform for the Nollywood film industry.",
     metrics: ["80% Token Billing Reduction", "Hybrid RAG (pgvector + FTS)", "Dual-Mode Token Rotation"],
@@ -232,6 +238,9 @@ export const experiences: Experience[] = [
     role: "Backend Engineer (Contract)",
     company: "Emerj LLC",
     period: "Dec 2025 — Present",
+    // DRAFT copy: awaiting Samuel's approval
+    headline: "I turned regulatory change-tracking into a pipeline that never sleeps.",
+    stats: [{ value: "1,000+", label: "updates a day" }, { value: "40%", label: "less review time" }, { value: "30%", label: "lower storage cost" }],
     summary:
       "Architecting Legal Watch Dog: an AI-powered regulatory monitoring platform processing 1,000+ global regulatory updates daily with a high-performance distributed pipeline.",
     metrics: ["1,000+ Daily Processed Updates", "40% Review Time Saved", "30% Storage Cost Reduction"],
@@ -249,6 +258,9 @@ export const experiences: Experience[] = [
     role: "Backend Python Engineer Intern — 2× Finalist",
     company: "HNG Internship",
     period: "Jan — Apr 2025 · Oct — Dec 2025",
+    // DRAFT copy: awaiting Samuel's approval
+    headline: "I built payment and messaging backends that hold up under load.",
+    stats: [{ value: "16×", label: "faster endpoint" }, { value: "0", label: "funds lost" }, { value: "99.5%", label: "delivery at 1,000+/min" }],
     summary:
       "Awarded Mentor's Choice: Best Backend Intern (HNG13). Ranked Top 5% of 10,000+ developers (HNG12). Built production-grade payment, RAG, and notification systems.",
     metrics: ["16x Endpoint Latency Reduction", "Zero-Fund-Loss Ledger", "99.5% Delivery at 1,000+/min"],
@@ -265,6 +277,9 @@ export const experiences: Experience[] = [
     role: "IT Support Officer (NYSC)",
     company: "Coleman Technical Industries",
     period: "Aug 2024 — May 2025",
+    // DRAFT copy: awaiting Samuel's approval
+    headline: "I kept a manufacturer's systems up and its people unblocked.",
+    stats: [{ value: "25%", label: "more uptime" }, { value: "100+", label: "tickets resolved" }],
     summary:
       "Improved system uptime by 25% by automating Oracle and Odoo ERP backups using custom Python scripts with scheduled cron jobs and error-handling.",
     metrics: ["25% System Uptime Boost", "100+ Resolved Tickets"],
@@ -280,6 +295,9 @@ export const experiences: Experience[] = [
     role: "Software Developer",
     company: "WML-Integrated Solutions @ PZ Cussons",
     period: "Nov 2023 — Apr 2024",
+    // DRAFT copy: awaiting Samuel's approval
+    headline: "I automated IT operations for a consumer-goods giant.",
+    stats: [{ value: "40%", label: "faster fixes" }, { value: "15+", label: "outages prevented" }],
     summary:
       "Reduced IT issue resolution time by 40% by developing a custom Django-based ticketing system with automated workflows and real-time notifications.",
     metrics: ["40% Faster Issue Resolution", "15+ Network Outages Prevented"],

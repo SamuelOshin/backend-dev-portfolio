@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { pipelines } from "@/data/portfolio";
+import { OPEN_SYSTEM_EVENT, type OpenSystemDetail } from "@/lib/ask/actions";
 
 const AUTO_ADVANCE_MS = 3200;
 
@@ -20,6 +21,21 @@ export function SystemsSection() {
     const t = setInterval(() => setStageIdx((i) => (i + 1) % pipeline.stages.length), AUTO_ADVANCE_MS);
     return () => clearInterval(t);
   }, [autoplay, pipeline.stages.length]);
+
+  // The Ask guide opens a pipeline (and optionally a stage) with this event.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const { pipeline: id, stage: stageId } = (e as CustomEvent<OpenSystemDetail>).detail;
+      const pi = pipelines.findIndex((p) => p.id === id);
+      if (pi < 0) return;
+      const si = stageId ? pipelines[pi].stages.findIndex((s) => s.id === stageId) : -1;
+      setPipelineIdx(pi);
+      setStageIdx(Math.max(0, si));
+      setAutoplay(false);
+    };
+    window.addEventListener(OPEN_SYSTEM_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_SYSTEM_EVENT, onOpen);
+  }, []);
 
   const selectPipeline = (i: number) => {
     setPipelineIdx(i);
