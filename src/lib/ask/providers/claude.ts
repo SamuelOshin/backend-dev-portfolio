@@ -45,7 +45,7 @@ export function createClaudeProvider(o: { client: Pick<Anthropic, "messages">; m
             stream.on("text", (t) => onText(t));
             message = await stream.finalMessage();
           } catch (e) {
-            if (e instanceof Anthropic.RateLimitError) throw new ProviderRateLimitError();
+            if (e instanceof Anthropic.RateLimitError) throw new ProviderRateLimitError(e.message);
             throw e;
           }
           history.push({ role: "assistant", content: message.content });

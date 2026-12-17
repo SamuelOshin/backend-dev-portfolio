@@ -52,7 +52,7 @@ export function createOpenRouterProvider(o: { client: Pick<OpenAI, "chat">; mode
             stream.on("content", (delta) => onText(delta));
             completion = await stream.finalChatCompletion();
           } catch (e) {
-            if (e instanceof OpenAI.APIError && e.status === 429) throw new ProviderRateLimitError();
+            if (e instanceof OpenAI.APIError && e.status === 429) throw new ProviderRateLimitError(e.message);
             throw e;
           }
           const choice = completion.choices[0];

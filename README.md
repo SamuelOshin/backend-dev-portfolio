@@ -91,7 +91,7 @@ If the selected provider is missing a setting, the route answers `fallback: "not
 
 **Switching provider:** change `ASK_PROVIDER` (and set that provider's settings), then redeploy. No code change.
 
-**Chosen free model:** not chosen yet. Pick one at <https://openrouter.ai/models?supported_parameters=tools> (free, tool-capable), then record the id and the date it was checked here.
+**Chosen free model:** `z-ai/glm-5.3:free` (checked 2026-12-17). It calls page tools, cites chunks and declines off-topic requests, but its free endpoint often answers 429 on the second model call of a question that uses a tool, and those visitors get offline mode. `google/gemma-4-31b-it:free` returned 429 on every try that day. Free models are listed at <https://openrouter.ai/models?supported_parameters=tools>.
 
 ### Limits
 
